@@ -5,11 +5,13 @@ const app = express();
 const fileUpload = require('express-fileupload');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+const passport = require('passport');
 require('dotenv').config();
 
 // connection to DB and cloudinary
 const { connectDB } = require('./config/database');
 const { cloudinaryConnect } = require('./config/cloudinary');
+const passportConfig = require('./config/googleAuth');
 
 // routes
 const userRoutes = require('./routes/user');
@@ -21,6 +23,7 @@ const courseRoutes = require('./routes/course');
 // middleware 
 app.use(express.json()); // to parse json body
 app.use(cookieParser());
+app.use(passport.initialize());
 app.use(
     cors({
         // origin: 'http://localhost:5173', // frontend link

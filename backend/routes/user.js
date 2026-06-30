@@ -6,7 +6,9 @@ const {
     signup,
     login,
     sendOTP,
-    changePassword
+    changePassword,
+    googleAuth,
+    googleCallback
 } = require('../controllers/auth');
 
 // Resetpassword controllers
@@ -32,6 +34,10 @@ router.post('/signup', signup);
 
 // Route for user login
 router.post('/login', login);
+
+// Route for Google authentication
+router.get('/google', googleAuth);
+router.get('/google/callback', googleCallback);
 
 // Route for sending OTP to the user's email
 router.post('/sendotp', sendOTP);

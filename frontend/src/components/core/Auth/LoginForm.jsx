@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai"
+import { FcGoogle } from "react-icons/fc"
 import { useDispatch } from "react-redux"
 import { Link, useNavigate } from "react-router-dom"
 
@@ -27,6 +28,10 @@ function LoginForm() {
   const handleOnSubmit = (e) => {
     e.preventDefault();
     dispatch(login(email, password, navigate))
+  }
+
+  const handleGoogleLogin = () => {
+    window.location.href = `${process.env.REACT_APP_BACKEND_URL}/api/v1/auth/google`;
   }
 
   return (
@@ -91,6 +96,15 @@ function LoginForm() {
         className="mt-6 rounded-[8px] bg-yellow-50 py-[8px] px-[12px] font-medium text-richblack-900"
       >
         Sign In
+      </button>
+
+      <button
+        type="button"
+        onClick={handleGoogleLogin}
+        className="mt-2 flex w-full items-center justify-center gap-x-2 rounded-[8px] border border-richblack-700 bg-richblack-800 py-[8px] px-[12px] font-medium text-richblack-100"
+      >
+        <FcGoogle />
+        <p>Sign in with Google</p>
       </button>
     </form>
   )
