@@ -8,8 +8,9 @@ require('dotenv').config();
 // user Authentication by checking token validating
 exports.auth = (req, res, next) => {
     try {
-        // extract token by anyone from this 3 ways
-        const token = req.body?.token || req.cookies.token || req.header('Authorization').replace('Bearer ', '');
+        // extract token by anyone from these 3 ways
+        const authHeader = req.header('Authorization');
+        const token = req.body?.token || req.cookies?.token || authHeader?.replace('Bearer ', '');
 
         // if token is missing
         if (!token) {
@@ -45,7 +46,7 @@ exports.auth = (req, res, next) => {
             return res.status(401).json({
                 success: false,
                 error: error.message,
-                messgae: 'Error while decoding token'
+                message: 'Error while decoding token'
             })
         }
         // go to next middleware
@@ -56,7 +57,7 @@ exports.auth = (req, res, next) => {
         console.log(error);
         return res.status(500).json({
             success: false,
-            messgae: 'Error while token validating'
+            message: 'Error while token validating'
         })
     }
 }
@@ -69,22 +70,22 @@ exports.auth = (req, res, next) => {
 exports.isStudent = (req, res, next) => {
     try {
         // console.log('User data -> ', req.user)
-        if (req.user?.accountType != 'Student') {
+        if (req.user?.accountType !== 'Student') {
             return res.status(401).json({
                 success: false,
-                messgae: 'This Page is protected only for student'
+                message: 'This Page is protected only for student'
             })
         }
         // go to next middleware
         next();
     }
     catch (error) {
-        console.log('Error while cheching user validity with student accountType');
+        console.log('Error while checking user validity with student accountType');
         console.log(error);
         return res.status(500).json({
             success: false,
             error: error.message,
-            messgae: 'Error while cheching user validity with student accountType'
+            message: 'Error while checking user validity with student accountType'
         })
     }
 }
@@ -94,22 +95,22 @@ exports.isStudent = (req, res, next) => {
 exports.isInstructor = (req, res, next) => {
     try {
         // console.log('User data -> ', req.user)
-        if (req.user?.accountType != 'Instructor') {
+        if (req.user?.accountType !== 'Instructor') {
             return res.status(401).json({
                 success: false,
-                messgae: 'This Page is protected only for Instructor'
+                message: 'This Page is protected only for Instructor'
             })
         }
         // go to next middleware
         next();
     }
     catch (error) {
-        console.log('Error while cheching user validity with Instructor accountType');
+        console.log('Error while checking user validity with Instructor accountType');
         console.log(error);
         return res.status(500).json({
             success: false,
             error: error.message,
-            messgae: 'Error while cheching user validity with Instructor accountType'
+            message: 'Error while checking user validity with Instructor accountType'
         })
     }
 }
@@ -119,22 +120,22 @@ exports.isInstructor = (req, res, next) => {
 exports.isAdmin = (req, res, next) => {
     try {
         // console.log('User data -> ', req.user)
-        if (req.user.accountType != 'Admin') {
+        if (req.user?.accountType !== 'Admin') {
             return res.status(401).json({
                 success: false,
-                messgae: 'This Page is protected only for Admin'
+                message: 'This Page is protected only for Admin'
             })
         }
         // go to next middleware
         next();
     }
     catch (error) {
-        console.log('Error while cheching user validity with Admin accountType');
+        console.log('Error while checking user validity with Admin accountType');
         console.log(error);
         return res.status(500).json({
             success: false,
             error: error.message,
-            messgae: 'Error while cheching user validity with Admin accountType'
+            message: 'Error while checking user validity with Admin accountType'
         })
     }
 }

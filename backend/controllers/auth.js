@@ -10,6 +10,7 @@ const cookie = require('cookie');
 const mailSender = require('../utils/mailSender');
 const otpTemplate = require('../mail/templates/emailVerificationTemplate');
 const { passwordUpdated } = require("../mail/templates/passwordUpdate");
+const passport = require('../config/googleAuth');
 
 // ================ SEND-OTP For Email Verification ================
 exports.sendOTP = async (req, res) => {
@@ -23,7 +24,7 @@ exports.sendOTP = async (req, res) => {
 
         // if exist then response
         if (checkUserPresent) {
-            console.log('(when otp generate) User alreay registered')
+            console.log('(when otp generate) User already registered')
             return res.status(401).json({
                 success: false,
                 message: 'User is Already Registered'
@@ -60,10 +61,10 @@ exports.sendOTP = async (req, res) => {
 
     catch (error) {
         console.log('Error while generating Otp - ', error);
-        res.status(200).json({
+        res.status(500).json({
             success: false,
             message: 'Error while generating Otp',
-            error: error.mesage
+            error: error.message
         });
     }
 }
@@ -88,7 +89,7 @@ exports.signup = async (req, res) => {
         if (password !== confirmPassword) {
             return res.status(400).json({
                 success: false,
-                messgae: 'passowrd & confirm password does not match, Please try again..!'
+                message: 'Password & confirm password do not match, please try again.'
             });
         }
 
@@ -136,8 +137,7 @@ exports.signup = async (req, res) => {
             gender: null, dateOfBirth: null, about: null, contactNumber: null
         });
 
-        let approved = "";
-        approved === "Instructor" ? (approved = false) : (approved = true);
+        const approved = accountType === "Instructor" ? false : true;
 
         // create entry in DB
         const userData = await User.create({
@@ -157,10 +157,10 @@ exports.signup = async (req, res) => {
     catch (error) {
         console.log('Error while registering user (signup)');
         console.log(error)
-        res.status(401).json({
+        res.status(500).json({
             success: false,
             error: error.message,
-            messgae: 'User cannot be registered , Please try again..!'
+            message: 'User cannot be registered, please try again.'
         })
     }
 }
@@ -236,11 +236,40 @@ exports.login = async (req, res) => {
         res.status(500).json({
             success: false,
             error: error.message,
-            messgae: 'Error while Login user'
+            message: 'Error while Login user'
         })
     }
 }
 
+
+// ================ GOOGLE AUTH ================
+exports.googleAuth = passport.authenticate('google', { scope: ['profile', 'email'] });
+
+exports.googleCallback = async (req, res) => {
+    passport.authenticate('google', { failureRedirect: '/login' }, (err, user) => {
+        if (err || !user) {
+            return res.redirect(`${process.env.FRONTEND_URL}/login?error=google_auth_failed`);
+        }
+
+        const payload = {
+            email: user.email,
+            id: user._id,
+            accountType: user.accountType
+        };
+
+        const token = jwt.sign(payload, process.env.JWT_SECRET, {
+            expiresIn: "24h",
+        });
+
+        const cookieOptions = {
+            expires: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+            httpOnly: true
+        };
+
+        res.cookie('token', token, cookieOptions);
+        res.redirect(`${process.env.FRONTEND_URL}/dashboard`);
+    })(req, res);
+};
 
 // ================ CHANGE PASSWORD ================
 exports.changePassword = async (req, res) => {
@@ -259,13 +288,13 @@ exports.changePassword = async (req, res) => {
         // get user
         const userDetails = await User.findById(req.user.id);
 
-        // validate old passowrd entered correct or not
+        // validate old password entered correct or not
         const isPasswordMatch = await bcrypt.compare(
             oldPassword,
             userDetails.password
         )
 
-        // if old password not match 
+        // if old password does not match 
         if (!isPasswordMatch) {
             return res.status(401).json({
                 success: false, message: "Old password is Incorrect"
@@ -315,17 +344,17 @@ exports.changePassword = async (req, res) => {
         // return success response
         res.status(200).json({
             success: true,
-            mesage: 'Password changed successfully'
+            message: 'Password changed successfully'
         });
     }
 
     catch (error) {
-        console.log('Error while changing passowrd');
+        console.log('Error while changing password');
         console.log(error)
         res.status(500).json({
             success: false,
             error: error.message,
-            messgae: 'Error while changing passowrd'
+            message: 'Error while changing password'
         })
     }
 }

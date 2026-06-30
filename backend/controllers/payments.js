@@ -24,7 +24,7 @@ exports.capturePayment = async (req, res) => {
     const userId = req.user.id;
 
 
-    if (coursesId.length === 0) {
+    if (!Array.isArray(coursesId) || coursesId.length === 0) {
         return res.json({ success: false, message: "Please provide Course Id" });
     }
 
@@ -72,7 +72,7 @@ exports.capturePayment = async (req, res) => {
     }
     catch (error) {
         console.log(error);
-        return res.status(500).json({ success: false, mesage: "Could not Initiate Order" });
+        return res.status(500).json({ success: false, message: "Could not initiate order" });
     }
 
 }

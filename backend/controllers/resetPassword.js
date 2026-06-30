@@ -30,7 +30,7 @@ exports.resetPasswordToken = async (req, res) => {
 
 
         // create url
-        const url = `https://study-notion-mern-stack.netlify.app/update-password/${token}`;
+        const url = `https://study-circle-mern-stack.netlify.app/update-password/${token}`;
 
         // send email containing url
         await mailSender(email, 'Password Reset Link', `Password Reset Link : ${url}`);
@@ -76,13 +76,20 @@ exports.resetPassword = async (req, res) => {
         if (password !== confirmPassword) {
             return res.status(401).json({
                 success: false,
-                message: 'Passowrds are not matched'
+                message: 'Passwords do not match'
             });
         }
 
 
         // find user by token from DB
         const userDetails = await User.findOne({ token: token });
+
+        if (!userDetails) {
+            return res.status(401).json({
+                success: false,
+                message: 'Password reset token is invalid'
+            });
+        }
 
         // check ==> is this needed or not ==> for security  
         if (token !== userDetails.token) {
@@ -119,12 +126,12 @@ exports.resetPassword = async (req, res) => {
     }
 
     catch (error) {
-        console.log('Error while reseting password');
+        console.log('Error while resetting password');
         console.log(error);
         res.status(500).json({
             success: false,
             error: error.message,
-            message: 'Error while reseting password12'
+            message: 'Error while resetting password'
         });
     }
 }
